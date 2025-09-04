@@ -1,48 +1,22 @@
 import { Chat } from '@/types';
-import { getUserToken, isTokenExpiringSoon, refreshAccessToken } from '@/utils/tokens';
 import React, { useEffect, useState } from 'react';
-import { Navigate, Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
 
 const Layout: React.FC = () => {
   const navigate = useNavigate();
   const [ loading, setLoading ] = useState(true);
   const [ chats, setChats ] = useState<Chat[]>([]);
-  const userString = localStorage.getItem("user");
-  if (!userString) {
-    return <Navigate to="/login" replace />;
-  }
-  const user = JSON.parse(userString) as { access_token: string; refresh_token: string };
-  const token = user.access_token;
-  const refreshToken = user?.refresh_token;
+
   const baseUrl = import.meta.env.VITE_BACKEND_URL;
 
   useEffect(() => {
-    const checkToken = async () => {
-      if (isTokenExpiringSoon(token) && refreshToken) {
-        const newToken = await refreshAccessToken(refreshToken);
-        if (newToken) {
-          localStorage.setItem("user", JSON.stringify({ ...user, access_token: newToken }));
-        } else {
-          localStorage.removeItem("user");
-        }
-      }
-      setLoading(false);
-    };
-
-    checkToken();
-  }, [token, refreshToken]);
-
-  useEffect(() => {
     // Obtener chats
+    setLoading(true);
     const getUserChats = async () => {
-      const response = await fetch(`${baseUrl}/chats/user-chats`, {
-        headers: {
-          Authorization: `Bearer ${await getUserToken()}`,
-        },
-      });
+      const response = await fetch(`${baseUrl}/chats/user-chats`);
   
       if (!response.ok) {
-        throw new Error(`Error ${response.status}: ${response.statusText}`);
+        console.error(`Error ${response.status}: ${response.statusText}`);
       }
 
       const json = await response.json();
@@ -50,6 +24,7 @@ const Layout: React.FC = () => {
       setChats(json.chats);
     }
 
+    setLoading(false);
     getUserChats();
   }, []);
 
@@ -58,11 +33,6 @@ const Layout: React.FC = () => {
     const newPath = `/chats/${chat._id}`;
     navigate(newPath, { replace: true })
   }
-
-  const handleLogout = () => {
-    localStorage.removeItem('user');
-    navigate('/login');
-  };
 
   if (loading) return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100">
@@ -73,13 +43,11 @@ const Layout: React.FC = () => {
     </div>
   );
 
-  if (!token || isTokenExpiringSoon(token)) return <Navigate to="/login" replace />;
-
   return (
     <div className="flex h-full bg-slate-100 dark:bg-slate-900">
       {/* Sidebar */}
       <aside className="w-64 flex flex-col bg-white dark:bg-slate-800 border-r border-slate-300 dark:border-slate-700 p-4 h-full">
-        <h2 className="text-lg font-semibold text-slate-800 dark:text-white mb-4">Zafirosoft</h2>
+        <h2 className="text-lg font-semibold text-slate-800 dark:text-white mb-4">Chats</h2>
 
         <button
           onClick={() => navigate('/chats/new-chat')}
@@ -107,12 +75,6 @@ const Layout: React.FC = () => {
           </ul>
         </div>
 
-        <button
-          onClick={handleLogout}
-          className="px-4 py-2 text-sm text-red-600 hover:underline mt-4"
-        >
-          Cerrar sesión
-        </button>
       </aside>
 
       <main className="flex-1 p-4">

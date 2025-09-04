@@ -137,7 +137,7 @@ const ChatInterface: React.FC = () => {
     <div className="flex justify-center items-center h-full w-full bg-slate-100 dark:bg-slate-900">
       <div className="flex flex-col h-full w-full max-w-3xl bg-white dark:bg-slate-800 shadow-xl rounded-none sm:rounded-lg overflow-hidden">
         <header className="bg-slate-50 dark:bg-slate-900/70 backdrop-blur-sm p-3 sm:p-4 flex justify-between items-center border-b border-slate-200 dark:border-slate-700">
-          <h1 className="text-xl sm:text-2xl font-semibold text-slate-800 dark:text-slate-100">Zafirosoft Chat</h1>
+          <h1 className="text-xl sm:text-2xl font-semibold text-slate-800 dark:text-slate-100">Chat Multi-LLM, por Gael Sánchez</h1>
           <select
             value={selectedModel?.modelId}
             onChange={handleModelChange}

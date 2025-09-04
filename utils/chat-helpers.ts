@@ -1,15 +1,10 @@
 import { ChatMessage, ModelOption } from '../types';
 import { Chat as ChatType } from '../types';
-import { getUserToken } from './tokens';
 
 const baseUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3000';
 
 export async function getUserModels(): Promise<ModelOption[]> {
-  const response = await fetch(`${baseUrl}/chat-models/user-models`, {
-    headers: {
-      Authorization: `Bearer ${await getUserToken()}`,
-    }
-  });
+  const response = await fetch(`${baseUrl}/chat-models/user-models`);
 
   if (!response.ok) {
     throw new Error("Ocurrió un error al obtener los modelos disponibles para el usuario.")
@@ -30,11 +25,7 @@ export async function getUserModels(): Promise<ModelOption[]> {
  */
 export async function getChat(chatId: string): Promise<ChatType> {
   try {
-    const response = await fetch(`${baseUrl}/chats/${chatId}`, {
-      headers: {
-        Authorization: `Bearer ${await getUserToken()}`,
-      },
-    });
+    const response = await fetch(`${baseUrl}/chats/${chatId}`);
     if (!response.ok) {
       if (response.status == 401) {
         const err = new Error(response.statusText);
@@ -72,7 +63,6 @@ export async function getResponse(
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${await getUserToken()}`,
     },
     body: JSON.stringify({
       chatId,
